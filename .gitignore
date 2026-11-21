@@ -1,0 +1,17 @@
+beam
+*.o
+.vs/
+x64/
+x86/
+Debug/
+Release/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.ipch
