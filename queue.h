@@ -76,9 +76,7 @@ void queueFree(BeamQueue& q) {
     q.front = nullptr;
     q.rear = nullptr;
     q.size = 0;
-}
 
-#endif
 
 
 // ---- P1: write the function bodies below ----
