@@ -69,25 +69,6 @@ Example request:
 
 The trace response includes the report text, metrics, and ordered trace steps.
 
-## Deploy
-
-### Vercel
-
-Deploy the repository to Vercel. The root `vercel.json` publishes `frontend/`,
-and the handlers in `api/` provide the Node.js API using the same JavaScript
-engine.
-
-### GitHub Pages
-
-GitHub Pages can host the static frontend; publish the `frontend/` directory
-using a GitHub Pages Actions workflow. Pages does not run the Node.js API, so
-the app uses its browser-side tracer and shows an API-unavailable status. Use
-Vercel or another Node.js host if you need the API endpoints.
-
-## Standalone C++ CLI
-
-The C++ CLI is independent of the web app and requires `g++`:
-
 ```sh
 g++ -std=c++11 -Wall -o beam main.cpp
 ```
