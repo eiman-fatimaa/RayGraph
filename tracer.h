@@ -57,6 +57,15 @@ bool insideGrid(const Grid& g, int row, int col) {
            col >= 0 && col < g.cols;
 }
 
+static void enqueueIfOpen(const Grid& g, BeamQueue& pending,
+                          int row, int col, int dir) {
+    int nextRow = row + DR[dir];
+    int nextCol = col + DC[dir];
+    if (insideGrid(g, nextRow, nextCol) && g.cells[nextRow][nextCol] != 'W') {
+        enqueue(pending, nextRow, nextCol, dir);
+    }
+}
+
 // Traces laser beams through the optical table
 void traceGrid(const Grid& g, TraceResult& r) {
     // Initialize result arrays
@@ -139,32 +148,15 @@ void traceGrid(const Grid& g, TraceResult& r) {
             dir = turnDirection(dir, cell);
         }
 
-        // Calculate next position
-        int nextRow = row + DR[dir];
-        int nextCol = col + DC[dir];
-
         // Handle beam splitter
         if (cell == 'B') {
-
-        // First beam continues straight
-        enqueue(pending, nextRow, nextCol, dir);
-
-        // Second beam turns 90 degrees anticlockwise
-        int secondDir = (dir + 3) % 4;
-        int secondRow = row + DR[secondDir];
-        int secondCol = col + DC[secondDir];
-
-        enqueue(pending, secondRow, secondCol, secondDir);
-        continue;
+            int secondDir = turnDirection(dir, '/');
+            enqueueIfOpen(g, pending, row, col, secondDir);
+            enqueueIfOpen(g, pending, row, col, dir);
+            continue;
         }
 
-        // Continue normal beam
-        enqueue(
-            pending,
-            nextRow,
-            nextCol,
-            dir
-        );
+        enqueueIfOpen(g, pending, row, col, dir);
     }
     // Count unique results
     for (int i = 0; i < g.rows; i++) {

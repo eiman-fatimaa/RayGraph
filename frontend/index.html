@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RayGraph</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <p class="eyebrow">DSA Assignment 2</p>
+      <h1>RayGraph</h1>
+      <p class="subtitle">Edit a layout, trace every beam, and verify detectors and keep-out cells.</p>
+    </header>
+
+    <section class="workspace">
+      <aside class="controls">
+        <label for="preset">Layout preset</label>
+        <select id="preset">
+          <option value="4x4">4 x 4 demo</option>
+          <option value="loop">Four-mirror loop</option>
+          <option value="splitter">Beam splitter</option>
+          <option value="wall">Laser into wall</option>
+          <option value="custom">Custom text</option>
+        </select>
+
+        <label for="gridInput">Grid text</label>
+        <textarea id="gridInput" spellcheck="false"></textarea>
+
+        <div class="legend">
+          <span><b>.</b> empty</span><span><b>W</b> wall</span><span><b>/ \</b> mirrors</span>
+          <span><b>B</b> splitter</span><span><b>D</b> detector</span><span><b>X</b> keep-out</span>
+        </div>
+
+        <button id="traceButton" type="button">Trace layout</button>
+        <p id="error" class="error" role="alert"></p>
+      </aside>
+
+      <section class="canvas-panel">
+        <div id="grid" class="grid" aria-label="Beam routing grid"></div>
+      </section>
+
+      <aside class="report" aria-live="polite">
+        <h2>Report</h2>
+        <p id="engineStatus" class="engine-status">Connecting to JavaScript engine...</p>
+        <div id="verdict" class="verdict pending">Not traced</div>
+        <dl>
+          <div><dt>Detectors lit</dt><dd id="detectors">-</dd></div>
+          <div><dt>Keep-out reached</dt><dd id="keepouts">-</dd></div>
+          <div><dt>Cells lit</dt><dd id="cells">-</dd></div>
+          <div><dt>Revisits</dt><dd id="revisits">-</dd></div>
+        </dl>
+        <h3>Trace steps</h3>
+        <ol id="steps"></ol>
+        <details>
+          <summary>JavaScript engine report</summary>
+          <pre id="engineOutput"></pre>
+        </details>
+      </aside>
+    </section>
+
+    <section class="samples" aria-labelledby="samplesTitle">
+      <h2 id="samplesTitle">Sample grids</h2>
+      <p>Choose a sample to load it into the editor, then click Trace layout.</p>
+      <div class="sample-list">
+        <article class="sample">
+          <h3>Splitter lights two detectors</h3>
+          <pre>.D...
+&gt;BD..</pre>
+          <button type="button" class="sample-button" data-grid=".D...&#10;&gt;BD..">Copy to editor</button>
+        </article>
+        <article class="sample">
+          <h3>Two-mirror detector route</h3>
+          <pre>../D
+....
+&gt;./.</pre>
+          <button type="button" class="sample-button" data-grid="../D&#10;....&#10;&gt;./.">Copy to editor</button>
+        </article>
+        <article class="sample">
+          <h3>Detector blocked by wall</h3>
+          <pre>&gt;W.D</pre>
+          <button type="button" class="sample-button" data-grid="&gt;W.D">Copy to editor</button>
+        </article>
+        <article class="sample">
+          <h3>Splitter reaches keep-out</h3>
+          <pre>.....
+&gt;BX..
+.....</pre>
+          <button type="button" class="sample-button" data-grid=".....&#10;&gt;BX..&#10;.....">Copy to editor</button>
+        </article>
+        <article class="sample">
+          <h3>Laser exits at edge</h3>
+          <pre>^..
+...
+..D</pre>
+          <button type="button" class="sample-button" data-grid="^..&#10;...&#10;..D">Copy to editor</button>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

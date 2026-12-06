@@ -1,47 +1,131 @@
-# Beam Routing Path Validation System (DSA Assignment 2)
-Optical table layout checker: traces a laser and beam splitters on a grid using our own queue and our own AVL tree, then prints a PASS or FAIL report.
+# RayGraph
 
-Links
-- Report (Google Doc): https://docs.google.com/document/d/1Uy81y7kw2P4flDu9pxX8mBgFHMY5rAqHUPthUXyPNus/edit?tab=t.0
-- Drive folder (slides and final files): https://drive.google.com/drive/u/0/folders/1H4VhpUqpcS6XUgssUJQ7fsT5hLmE7Xla
-- Code: https://github.com/eiman-fatimaa/Beam-Routing-Path-Validation-System
+RayGraph is an interactive beam-routing path validator. Enter a grid, see it
+update live, then trace the beam through mirrors and splitters to check
+detectors and keep-out cells. The web app uses a JavaScript engine and does
+not need a native executable. A standalone C++ command-line version is also
+included.
 
-## Compile
-    g++ -std=c++11 -Wall -o beam main.cpp
+## Features
 
-Everything is in header files included by main.cpp, so this one command builds the whole program. Do not add separate .cpp files.
+- Live grid preview while editing, with an animated beam trace and glow.
+- Presets and copy-to-editor sample layouts for different routing cases.
+- Detector, keep-out, lit-cell, revisit, and PASS/FAIL reporting.
+- A Node.js API for local and Vercel deployments.
+- A separate C++ CLI and data-structure tests.
 
-## Run
-    ./beam tests/some_grid.txt          (Windows PowerShell: .\beam.exe tests\some_grid.txt)
-    ./beam tests/some_grid.txt --compare   also runs the boolean-array baseline
+## Run the web app locally
 
-If no file is given, the grid is read from standard input.
+Requirements: Node.js. No package installation or C++ compiler is needed for
+the web app.
 
-## Grid legend
+From the repository root, start the server:
+
+```powershell
+node server.js
+```
+
+Or on Windows, run `start.bat`. Open
+[http://127.0.0.1:8080](http://127.0.0.1:8080) in your browser. The server
+serves the frontend and runs traces through `beamEngine.js`.
+
+Choose a preset or enter a custom grid. The center preview updates as you type;
+select **Trace layout** to animate the beam and show the report. Sample grids
+below the panels can be loaded into the editor without tracing immediately.
+
+## Grid format
+
+Use one character per cell and keep every row the same width. Grids can be up
+to 50 rows by 50 columns and must contain exactly one laser.
+
 | Character | Meaning |
-|---|---|
-| `.` | empty cell |
-| `W` | wall (a beam stops before entering) |
-| `/` and `\` | mirrors |
-| `B` | beam splitter |
-| `D` | detector |
-| `X` | keep-out cell (must not be reached) |
-| `>` `<` `^` `v` | the laser and its direction (exactly one) |
+| --- | --- |
+| `.` | Empty cell |
+| `W` | Wall; beams stop before entering |
+| `/` and `\` | Mirrors |
+| `B` | Splitter; emits a straight beam and a slash-turned beam |
+| `D` | Detector; a beam stops when it reaches one |
+| `X` | Keep-out cell; reaching one causes a FAIL |
+| `>`, `<`, `^`, `v` | Laser and its initial direction |
 
-Input rules: a rectangle, at most 50 by 50, one laser, allowed characters only. Anything else is rejected with an error message.
+The verdict is PASS when every detector is reached and no keep-out cell is
+reached. A grid with no detectors passes if it also reaches no keep-out cells.
+Invalid grids return a validation error.
 
-## Output
-Detectors lit out of total, unlit detectors, keep-out cells reached, cells lit, revisits, and the verdict. PASS means every detector is lit and no keep-out cell is reached. Zero detectors counts as PASS if no keep-out cell is reached.
+## API
 
-## Files and owners
-| File | Owner | Purpose |
-|---|---|---|
-| main.cpp | P1 | reads the grid, traces, prints the report |
-| grid.h | P1 | grid storage, loading, validation |
-| report.h | P1 | report and PASS/FAIL verdict |
-| README.md | P1 | links, compile and run instructions |
-| queue.h | P4 | own linked-list queue |
-| baseline.h | P4 | boolean-array version for the comparison |
-| tests/ | P4 (invalid-input grids by P1) | sample grids and run_tests.sh |
-| avl.h | P2 | own AVL tree |
-| tracer.h | P3 | direction tables, turn rules, key, tracing loop |
+The local server and Vercel functions expose:
+
+- `GET /api/health` - reports engine availability.
+- `POST /api/trace` - validates and traces a grid.
+
+Example request:
+
+```json
+{
+  "grid": ">D"
+}
+```
+
+The trace response includes the report text, metrics, and ordered trace steps.
+
+## Deploy
+
+### Vercel
+
+Deploy the repository to Vercel. The root `vercel.json` publishes `frontend/`,
+and the handlers in `api/` provide the Node.js API using the same JavaScript
+engine.
+
+### GitHub Pages
+
+GitHub Pages can host the static frontend; publish the `frontend/` directory
+using a GitHub Pages Actions workflow. Pages does not run the Node.js API, so
+the app uses its browser-side tracer and shows an API-unavailable status. Use
+Vercel or another Node.js host if you need the API endpoints.
+
+## Standalone C++ CLI
+
+The C++ CLI is independent of the web app and requires `g++`:
+
+```sh
+g++ -std=c++11 -Wall -o beam main.cpp
+```
+
+Run a grid file:
+
+```powershell
+.\beam.exe tests\valid_basic.txt
+.\beam.exe tests\valid_basic.txt --compare
+```
+
+On Linux or macOS, use `./beam` in place of `.\beam.exe`. The `--compare`
+option also reports the baseline operation count and AVL key comparisons. If
+no input file is provided, the CLI reads the grid from standard input.
+
+## Tests
+
+Run the JavaScript engine, Vercel handler, and frontend interaction tests:
+
+```sh
+node --test tests/beam_engine_test.js tests/vercel_api_test.js tests/frontend_interaction_test.js
+```
+
+On Windows, run the C++ tests and CLI input checks with:
+
+```powershell
+.\tests\run_tests.ps1
+```
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `frontend/` | Browser interface, live grid preview, and beam animation |
+| `beamEngine.js` | JavaScript grid validation and tracing engine |
+| `server.js` | Local Node.js server for the frontend and API |
+| `api/` | Vercel serverless API handlers |
+| `main.cpp` | Standalone C++ command-line entry point |
+| `grid.h`, `tracer.h`, `report.h` | C++ grid validation, tracing, and reporting |
+| `queue.h`, `avl.h`, `baseline.h` | C++ queue, AVL tree, and comparison tracer |
+| `tests/` | Example grids and JavaScript/C++ tests |

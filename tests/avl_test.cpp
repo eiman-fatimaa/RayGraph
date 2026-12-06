@@ -1,133 +1,57 @@
-// avl.h - OWNER: P2. Own AVL tree of visited-state keys (insert, search, free only).
-#ifndef AVL_H
-#define AVL_H
+#include <iostream>
+#include "../avl.h"
 
-struct AvlNode {
-    int key;             // (row * cols + col) * 4 + dir
-    int height;          // leaf = 1, empty tree = 0
-    AvlNode* left;
-    AvlNode* right;
-};
+static int failures = 0;
 
-long avlCompareCount = 0;   // increment on every key comparison (P4 uses it for the comparison slide)
-
-int avlHeight(const AvlNode* n);                 // 0 for nullptr
-int avlBalance(const AvlNode* n);                // height(left) - height(right)
-AvlNode* rotateRight(AvlNode* y);                 // LL case, returns new subtree root
-AvlNode* rotateLeft(AvlNode* x);                  // RR case, returns new subtree root
-AvlNode* avlInsert(AvlNode* root, int key);       // returns new root; duplicate key is ignored
-bool avlSearch(const AvlNode* root, int key);     // true if key is in the tree
-void avlFree(AvlNode* root);                      // post-order delete of every node
-
-// ---- P2: write the function bodies below ----
-
-static void avlUpdateHeight(AvlNode* n) {
-    int leftHeight = avlHeight(n->left);
-    int rightHeight = avlHeight(n->right);
-    int largerHeight = leftHeight;
-    if (rightHeight > largerHeight) {
-        largerHeight = rightHeight;
-    }
-    n->height = 1 + largerHeight;
+static void check(bool condition, const char* message) {
+    std::cout << (condition ? "ok    " : "FAIL  ") << message << "\n";
+    if (!condition) failures++;
 }
 
-int avlHeight(const AvlNode* n) {
-    if (n == nullptr) {
-        return 0;
+int main() {
+    AvlNode* sorted = nullptr;
+    for (int key = 1; key <= 1000; key++) {
+        sorted = avlInsert(sorted, key);
     }
-    return n->height;
+    check(avlHeight(sorted) <= 15, "1000 sorted keys keep AVL height bounded");
+    check(avlSearch(sorted, 1) && avlSearch(sorted, 1000),
+          "search finds keys at both ends");
+    check(!avlSearch(sorted, 1001), "search reports a missing key");
+
+    const int keys[] = {49, 53, 57, 40, 61, 24, 8};
+    AvlNode* dryTrace = nullptr;
+    for (int i = 0; i < 7; i++) {
+        dryTrace = avlInsert(dryTrace, keys[i]);
+    }
+    bool hasRootAndChildren = dryTrace != nullptr &&
+        dryTrace->left != nullptr && dryTrace->right != nullptr;
+    check(hasRootAndChildren && dryTrace->key == 53,
+          "dry trace has root 53");
+    check(hasRootAndChildren && dryTrace->left->key == 40 &&
+          dryTrace->right->key == 57, "dry trace has children 40 and 57");
+    bool hasLeftShape = hasRootAndChildren &&
+        dryTrace->left->left != nullptr && dryTrace->left->right != nullptr &&
+        dryTrace->left->left->left != nullptr;
+    check(hasLeftShape && dryTrace->left->left->key == 24 &&
+          dryTrace->left->right->key == 49 &&
+          dryTrace->left->left->left->key == 8,
+          "dry trace left subtree contains 24, 49, and 8");
+    check(hasRootAndChildren && dryTrace->right->right != nullptr &&
+          dryTrace->right->right->key == 61,
+          "dry trace has 61 under the right subtree");
+
+    AvlNode* originalRoot = dryTrace;
+    dryTrace = avlInsert(dryTrace, 53);
+    check(dryTrace == originalRoot, "duplicate insertion leaves the root unchanged");
+
+    AvlNode* single = avlInsert(nullptr, 42);
+    check(avlHeight(single) == 1 && avlSearch(single, 42),
+          "single-node tree supports height and search");
+
+    avlFree(sorted);
+    avlFree(dryTrace);
+    avlFree(single);
+
+    std::cout << (failures == 0 ? "ALL PASSED" : "SOME FAILED") << "\n";
+    return failures;
 }
-
-int avlBalance(const AvlNode* n) {
-    if (n == nullptr) {
-        return 0;
-    }
-    return avlHeight(n->left) - avlHeight(n->right);
-}
-
-AvlNode* rotateRight(AvlNode* y) {
-    AvlNode* x = y->left;
-    y->left = x->right;
-    x->right = y;
-    avlUpdateHeight(y);
-    avlUpdateHeight(x);
-    return x;
-}
-
-AvlNode* rotateLeft(AvlNode* x) {
-    AvlNode* y = x->right;
-    x->right = y->left;
-    y->left = x;
-    avlUpdateHeight(x);
-    avlUpdateHeight(y);
-    return y;
-}
-
-AvlNode* avlInsert(AvlNode* root, int key) {
-    if (root == nullptr) {
-        AvlNode* node = new AvlNode;
-        node->key = key;
-        node->height = 1;
-        node->left = nullptr;
-        node->right = nullptr;
-        return node;
-    }
-
-    // Count one comparison for each visited node.
-    ++avlCompareCount;
-    if (key < root->key) {
-        root->left = avlInsert(root->left, key);
-    } else if (key > root->key) {
-        root->right = avlInsert(root->right, key);
-    } else {
-        return root;
-    }
-
-    avlUpdateHeight(root);
-    int balance = avlBalance(root);
-
-    if (balance > 1) {
-        if (avlBalance(root->left) >= 0) {
-            return rotateRight(root);
-        }
-        root->left = rotateLeft(root->left);
-        return rotateRight(root);
-    }
-
-    if (balance < -1) {
-        if (avlBalance(root->right) <= 0) {
-            return rotateLeft(root);
-        }
-        root->right = rotateRight(root->right);
-        return rotateLeft(root);
-    }
-
-    return root;
-}
-
-bool avlSearch(const AvlNode* root, int key) {
-    const AvlNode* current = root;
-    while (current != nullptr) {
-        ++avlCompareCount;
-        if (key == current->key) {
-            return true;
-        }
-        if (key < current->key) {
-            current = current->left;
-        } else {
-            current = current->right;
-        }
-    }
-    return false;
-}
-
-void avlFree(AvlNode* root) {
-    if (root == nullptr) {
-        return;
-    }
-    avlFree(root->left);
-    avlFree(root->right);
-    delete root;
-}
-
-#endif

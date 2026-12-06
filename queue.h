@@ -76,6 +76,7 @@ void queueFree(BeamQueue& q) {
     q.front = nullptr;
     q.rear = nullptr;
     q.size = 0;
+}
 
 
 
