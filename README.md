@@ -8,6 +8,8 @@ violations, revisits, and a PASS or FAIL verdict.
 The web app runs on a dependency-free JavaScript engine. A standalone C++
 command-line implementation is also included.
 
+**Live demo:** [ray-graph.vercel.app](https://ray-graph.vercel.app/)
+
 ## Run locally
 
 Requirements: Node.js. The web app does not need a C++ compiler, package
