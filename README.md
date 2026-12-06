@@ -2,9 +2,7 @@
 
 RayGraph is an interactive beam-routing path validator. Enter a grid, see it
 update live, then trace the beam through mirrors and splitters to check
-detectors and keep-out cells. The web app uses a JavaScript engine and does
-not need a native executable. A standalone C++ command-line version is also
-included.
+detectors and keep-out cells. 
 
 ## Features
 
